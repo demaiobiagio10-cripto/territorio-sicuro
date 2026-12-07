@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERRITORIO SICURO | Siano e Castel San Giorgio</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--navy:#17324d;--blue:#245b83;--pale:#eef4f8;--line:#d9e2e9;--ink:#1d2935;--muted:#647484;--white:#fff;--accent:#d18b28}
+*{box-sizing:border-box;scroll-behavior:smooth}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f4f7f9;line-height:1.55}
+header{background:var(--navy);color:white;padding:22px 26px}
+.head-inner{max-width:1440px;margin:auto;display:flex;align-items:center;gap:15px}
+.brand-mark{width:46px;height:46px;border:1px solid #ffffff70;border-radius:12px;display:grid;place-items:center;font-size:23px;flex:none}
+h1{font-size:clamp(21px,3vw,29px);margin:0 0 5px;letter-spacing:.5px}
+header p{margin:0;color:#d5e1ea;font-size:14px}
+nav{background:#10283d;color:white;padding:0 18px;position:sticky;top:0;z-index:1000}
+.nav-inner{max-width:1440px;margin:auto;display:flex;gap:22px;overflow-x:auto}
+nav a{color:#eaf1f6;text-decoration:none;font-size:12px;font-weight:bold;letter-spacing:.5px;padding:13px 0;white-space:nowrap}
+nav a:hover{color:#f3bd65}
+main{max-width:1440px;margin:22px auto;padding:0 18px 30px}
+section.content-section{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin:18px 0}
+.section-kicker{color:var(--accent);font-size:11px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase}
+h2{margin:3px 0 8px;color:var(--navy);font-size:22px}
+h3{margin:0 0 10px;color:var(--navy);font-size:16px}
+p{margin:7px 0;color:#526373}
+.intro{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.intro h2{margin:0 0 6px;font-size:20px}
+.intro p{margin:0;color:#647484;line-height:1.45;font-size:14px}
+.status{background:#e8f4fd;color:#17324d;border:1px solid #b6d4ea;padding:8px 11px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px}
+.panel,.map-card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.panel{padding:18px}
+.panel h3{margin:0 0 11px;font-size:15px}
+.filter-group{margin-bottom:20px}
+.filter-list{display:grid;gap:9px}
+label{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue)}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.dot-town{background:#245b83}.dot-landslide{background:#c45136}.dot-flood{background:#2b8cbe}.dot-water{background:#2ca25f}
+.box-area-r4{background:rgba(224,75,75,.4);border:1px solid #c45136;width:11px;height:11px;border-radius:2px;flex:none}
+.box-area-r3{background:rgba(241,169,74,.4);border:1px solid #d18b28;width:11px;height:11px;border-radius:2px;flex:none}
+.line-boundary{border-top:2px dashed #475569;width:13px;height:0;flex:none}
+.line-hydro{border-top:2.5px solid #0284c7;width:13px;height:0;flex:none}
+.note{padding:11px 12px;background:var(--pale);border-radius:8px;color:#3b4f60;font-size:12px;line-height:1.5}
+.note ul{margin:6px 0 0;padding-left:16px}.note li{margin-bottom:4px}
+.map-card{display:flex;flex-direction:column;min-height:640px}
+.map-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.map-top strong{color:var(--navy);font-size:14px}.map-top span{color:var(--muted);font-size:12px}
+#map{flex:1;min-height:590px;z-index:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.stat{background:white;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.stat strong{font-size:23px;color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}
+.card .number{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:7px;background:#e8f0f6;color:var(--navy);font-weight:bold;font-size:12px;margin-bottom:8px}
+.card p{font-size:13px;margin:5px 0}.card .detail{font-size:12px;color:#526373;margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}.card .detail strong{color:var(--navy)}.card .detail div{margin:4px 0}
+.tag{display:inline-block;color:#31536d;background:#edf3f7;border-radius:5px;padding:3px 7px;font-size:10px;font-weight:bold;margin-bottom:7px}
+.process{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.process div{background:#edf3f7;border-radius:8px;padding:12px 8px;text-align:center;color:var(--navy);font-weight:bold;font-size:12px}
+.notice{border-left:4px solid var(--accent);background:#fff8ed;padding:12px 14px;border-radius:0 8px 8px 0;font-size:13px;color:#59472e;margin-top:14px}
+footer{max-width:1440px;margin:0 auto;padding:0 18px 24px;color:var(--muted);font-size:11px;line-height:1.5}
+.leaflet-popup-content{line-height:1.45;font-size:13px;max-width:300px}
+.popup-title{color:var(--navy);font-weight:700;font-size:14px;margin-bottom:4px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.popup-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;color:white;margin-bottom:6px}
+.badge-geo{background:#c45136}.badge-idro{background:#2b8cbe}.badge-pm{background:#2ca25f}.badge-area{background:#d18b28}.badge-boundary{background:#475569}
+.intervention{margin-top:7px;padding:7px;background:#eef4f8;border-radius:6px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.map-card{min-height:480px}#map{min-height:430px}.stats{grid-template-columns:1fr}.intro{flex-direction:column}.status{white-space:normal}.cards{grid-template-columns:1fr}.process{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="head-inner"><div class="brand-mark" aria-hidden="true">⌖</div><div><h1>TERRITORIO SICURO</h1><p>Sistema digitale per il monitoraggio ambientale e la prevenzione del rischio idrogeologico · Siano e Castel San Giorgio</p></div></div></header>
+<nav><div class="nav-inner"><a href="#mappa">MAPPA</a><a href="#progetto">IL PROGETTO</a><a href="#interventi">PROPOSTE DI INTERVENTO</a><a href="#metodo">METODOLOGIA</a></div></nav>
+<main>
+<section class="intro"><div><h2>Portale territoriale integrato</h2><p>Strumento di consultazione cartografica per leggere le criticità del territorio e collegare la conoscenza dei luoghi a proposte di prevenzione, tutela ambientale e rigenerazione urbana.</p></div><div class="status">PORTALE INTERATTIVO</div></section>
+<section id="mappa" class="layout">
+<aside class="panel">
+<div class="filter-group"><h3>Filtra per comune</h3><div class="filter-list" id="town-filters">
+<label><input type="checkbox" value="Siano" checked> Siano</label>
+<label><input type="checkbox" value="Castel San Giorgio" checked> Castel San Giorgio</label>
+</div></div>
+<div class="filter-group"><h3>Filtra livelli / Legenda</h3><div class="filter-list" id="layer-filters">
+<label><input type="checkbox" value="BOUNDARY" checked><span class="line-boundary"></span> Confini comunali</label>
+<label><input type="checkbox" value="HYDRO" checked><span class="line-hydro"></span> Reticolo idrografico</label>
+<label><input type="checkbox" value="TOWN" checked><span class="dot dot-town"></span> Centro comunale / COC</label>
+<label><input type="checkbox" value="AREA_R4" checked><span class="box-area-r4"></span> Pericolosità frana (R4)</label>
+<label><input type="checkbox" value="AREA_R3" checked><span class="box-area-r3"></span> Pericolosità idraulica (R3)</label>
+<label><input type="checkbox" value="GEO" checked><span class="dot dot-landslide"></span> Punto critico GEO</label>
+<label><input type="checkbox" value="IDRO" checked><span class="dot dot-flood"></span> Punto critico IDRO</label>
+<label><input type="checkbox" value="PM" checked><span class="dot dot-water"></span> Monitoraggio / emergenza</label>
+</div></div>
+<div class="note"><strong>Riferimenti cartografici</strong><ul><li><strong>Siano:</strong> Tavole I1/I2, R3/R4, PM1 (febbraio 2021).</li><li><strong>Castel San Giorgio:</strong> Piano comunale 2023, Tav. 3.1 (idraulica) e Tav. 3.2 (frana).</li></ul></div>
+</aside>
+<section class="map-card"><div class="map-top"><strong>Area di progetto · Mappa interattiva</strong><span id="visible-count">2 comuni</span></div><div id="map" role="application" aria-label="Mappa interattiva del rischio idrogeologico e frana"></div></section>
+</section>
+<section class="stats" aria-label="Riepilogo"><div class="stat"><small>Comuni coinvolti</small><strong>2</strong></div><div class="stat"><small>Punti critici censiti</small><strong>28</strong></div><div class="stat"><small>Aree di rischio rappresentate</small><strong>4</strong></div></section>
+<section id="progetto" class="content-section"><div class="section-kicker">01 · Identità e finalità</div><h2>Il progetto TERRITORIO SICURO</h2>
+<p><strong>TERRITORIO SICURO</strong> è una proposta di sistema digitale territoriale che integra informazioni cartografiche, punti critici, reticolo idrografico e aree di pericolosità per favorire la conoscenza del territorio e sostenere una cultura diffusa della prevenzione.</p>
+<p>Il progetto riguarda i comuni di <strong>Siano e Castel San Giorgio</strong> e mette in relazione la lettura delle criticità ambientali con possibili azioni di manutenzione, messa in sicurezza, bonifica e rigenerazione urbana.</p>
+<div class="cards">
+<div class="card"><span class="tag">BISOGNO</span><h3>Conoscere le criticità</h3><p>Rendere più semplice la consultazione delle informazioni territoriali e la localizzazione degli elementi censiti nei documenti cartografici e nei piani comunali.</p></div>
+<div class="card"><span class="tag">OBIETTIVO</span><h3>Prevenire e migliorare</h3><p>Collegare la mappatura alla formulazione di proposte utili alla tutela del territorio, alla riduzione delle vulnerabilità e alla qualità degli spazi urbani.</p></div>
+<div class="card"><span class="tag">DESTINATARI</span><h3>Comunità e istituzioni</h3><p>Cittadini, scuole, amministrazioni comunali, tecnici, Protezione Civile e soggetti coinvolti nella tutela ambientale e nella gestione del territorio.</p></div>
+<div class="card"><span class="tag">RISULTATO ATTESO</span><h3>Un territorio più consapevole</h3><p>Favorire una visione condivisa delle criticità e delle possibili priorità di intervento, mettendo a disposizione uno strumento digitale chiaro e consultabile.</p></div>
+</div></section>
+<section id="interventi" class="content-section"><div class="section-kicker">02 · Dalle criticità alle soluzioni</div><h2>Proposte di intervento</h2><p>Le sette proposte collegano la conoscenza delle criticità territoriali a possibili azioni di prevenzione, tutela ambientale e rigenerazione urbana. Sono indirizzi preliminari da approfondire con sopralluoghi e valutazioni tecniche.</p>
+<div class="cards">
+<div class="card"><span class="number">01</span><span class="tag">MESSA IN SICUREZZA</span><h3>Manutenzione e riqualificazione dei corsi d’acqua</h3><p><strong>Problema:</strong> possibili ostruzioni, accumuli di materiale o vegetazione che possono ostacolare il regolare deflusso delle acque.</p><div class="detail"><div><strong>Intervento:</strong> controlli periodici di alvei, canali, attraversamenti e opere idrauliche; valutazione della manutenzione necessaria nel rispetto delle indicazioni tecniche e ambientali.</div><div><strong>Obiettivo:</strong> favorire il corretto deflusso delle acque.</div><div><strong>Benefici:</strong> contribuire a ridurre le condizioni che possono favorire criticità idrauliche e allagamenti.</div><div><strong>Soggetti coinvolti:</strong> Comuni, Regione, Consorzi di bonifica, Genio Civile e altri enti competenti.</div></div></div>
+<div class="card"><span class="number">02</span><span class="tag">MESSA IN SICUREZZA</span><h3>Monitoraggio e messa in sicurezza dei versanti</h3><p><strong>Problema:</strong> presenza di versanti e aree individuate nei documenti territoriali come meritevoli di attenzione per possibili fenomeni di instabilità.</p><div class="detail"><div><strong>Intervento:</strong> monitoraggio, sopralluoghi e approfondimenti geologici; studio della regimazione delle acque superficiali e valutazione di eventuali opere di protezione o consolidamento.</div><div><strong>Obiettivo:</strong> prevenire e ridurre il rischio con misure progettate sulla base delle condizioni effettive dei luoghi.</div><div><strong>Benefici:</strong> maggiore tutela di cittadini, infrastrutture e viabilità esposta.</div><div><strong>Soggetti coinvolti:</strong> Comuni, Regione, geologi, ingegneri e strutture tecniche competenti.</div></div></div>
+<div class="card"><span class="number">03</span><span class="tag">MESSA IN SICUREZZA</span><h3>Miglioramento del sistema di drenaggio urbano</h3><p><strong>Problema:</strong> possibili ristagni o difficoltà di smaltimento delle acque meteoriche in alcune aree urbane.</p><div class="detail"><div><strong>Intervento:</strong> verifica di caditoie, condotte e reti di raccolta; censimento dei punti di ristagno e valutazione di soluzioni per migliorare il deflusso delle piogge.</div><div><strong>Obiettivo:</strong> rendere più efficiente la gestione delle acque meteoriche.</div><div><strong>Benefici:</strong> contribuire a limitare ristagni e disagi alla circolazione.</div><div><strong>Soggetti coinvolti:</strong> Comuni, gestori delle reti idriche e tecnici specializzati.</div></div></div>
+<div class="card"><span class="number">04</span><span class="tag">BONIFICA AMBIENTALE</span><h3>Bonifica delle aree degradate</h3><p><strong>Problema:</strong> eventuali situazioni di abbandono di rifiuti o degrado ambientale da individuare e documentare.</p><div class="detail"><div><strong>Intervento:</strong> censimento e segnalazione agli enti competenti; eventuale caratterizzazione dei materiali e rimozione e gestione tramite soggetti autorizzati.</div><div><strong>Obiettivo:</strong> recuperare la qualità ambientale e contrastare il degrado.</div><div><strong>Benefici:</strong> spazi più puliti, decorosi e sicuri per la comunità.</div><div><strong>Soggetti coinvolti:</strong> Comuni, ARPAC, gestori del servizio rifiuti e operatori autorizzati.</div></div></div>
+<div class="card"><span class="number">05</span><span class="tag">TUTELA AMBIENTALE</span><h3>Recupero e valorizzazione delle aree naturali</h3><p><strong>Problema:</strong> necessità di tutelare le aree verdi, la vegetazione e gli ambienti naturali che presentano condizioni di degrado o scarsa manutenzione.</p><div class="detail"><div><strong>Intervento:</strong> ripristino della vegetazione autoctona, recupero delle aree verdi e tutela delle fasce ripariali, nel rispetto dei vincoli e degli equilibri ecologici.</div><div><strong>Obiettivo:</strong> migliorare la qualità ecologica e paesaggistica del territorio.</div><div><strong>Benefici:</strong> valorizzazione del patrimonio naturale e sostegno alla biodiversità.</div><div><strong>Soggetti coinvolti:</strong> Comuni, Regione, associazioni ambientali e tecnici del settore.</div></div></div>
+<div class="card"><span class="number">06</span><span class="tag">RIGENERAZIONE URBANA</span><h3>Riqualificazione degli spazi urbani abbandonati</h3><p><strong>Problema:</strong> presenza di spazi pubblici inutilizzati, sottoutilizzati o in condizioni di degrado.</p><div class="detail"><div><strong>Intervento:</strong> individuazione delle aree e valutazione della loro trasformazione in spazi verdi, percorsi pedonali o luoghi di incontro.</div><div><strong>Obiettivo:</strong> restituire funzionalità e valore agli spazi cittadini.</div><div><strong>Benefici:</strong> miglioramento della qualità della vita, della fruibilità e della socialità.</div><div><strong>Soggetti coinvolti:</strong> Comuni, progettisti, associazioni e cittadini.</div></div></div>
+<div class="card"><span class="number">07</span><span class="tag">INFRASTRUTTURE VERDI</span><h3>Realizzazione di infrastrutture verdi e superfici permeabili</h3><p><strong>Problema:</strong> impermeabilizzazione del suolo che può aumentare il ruscellamento superficiale durante le precipitazioni.</p><div class="detail"><div><strong>Intervento:</strong> valutazione di pavimentazioni drenanti, giardini della pioggia, incremento delle superfici verdi e riduzione del consumo di suolo dove tecnicamente possibile.</div><div><strong>Obiettivo:</strong> favorire una gestione sostenibile delle acque meteoriche.</div><div><strong>Benefici:</strong> riduzione del ruscellamento superficiale e miglioramento della qualità degli spazi urbani.</div><div><strong>Soggetti coinvolti:</strong> Comuni, progettisti, tecnici ambientali e gestori degli spazi pubblici.</div></div></div>
+</div>
+<div class="notice"><strong>Nota metodologica:</strong> le proposte sono ipotesi progettuali preliminari e non attestano che una specifica area necessiti già di un intervento. La loro attuazione richiede sopralluoghi, studi specialistici, verifica dei vincoli, progettazione, autorizzazioni e decisioni degli enti competenti.</div>
+</section>
+<section id="metodo" class="content-section"><div class="section-kicker">03 · Metodo di lavoro</div><h2>Dal censimento al beneficio per la comunità</h2><p>Il percorso progettuale mette in sequenza la raccolta delle informazioni, la loro rappresentazione e la definizione di possibili azioni migliorative.</p>
+<div class="process"><div>1 · Censimento</div><div>2 · Mappatura</div><div>3 · Analisi</div><div>4 · Proposta</div><div>5 · Beneficio collettivo</div></div>
+<p style="margin-top:15px">La mappa permette di attivare o disattivare i livelli informativi, selezionare i comuni e consultare le schede dei punti. Le informazioni sono presentate per supportare la conoscenza e la pianificazione, non per sostituire i sistemi ufficiali di allertamento e gestione delle emergenze.</p>
+</section>
+</main>
+<footer>Fonti cartografiche di riferimento: Comune di Siano (Piano comunale e Tavv. I1/I2/R3/R4/PM1) e Comune di Castel San Giorgio (Piano comunale 2023, Tav. 3.1 Idraulica e Tav. 3.2 Frana). Cartografia di base Esri tramite Leaflet. Le geometrie e le coordinate contenute nel dataset di partenza sono mantenute invariate.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const towns=[
+{name:"Siano",coords:[40.800,14.693],status:"Tavole I1, I2, R3, R4, PM1 (Feb 2021)"},
+{name:"Castel San Giorgio",coords:[40.783,14.700],status:"Piano 2023, Tav. 3.1 (Idraulica) e Tav. 3.2 (Frana) integrati"}
+];
+const municipalBoundaries=[
+{town:"Siano",status:"Perimetro da Tavole I1/I2 (Feb 2021)",coords:[[40.829,14.678],[40.826,14.695],[40.822,14.708],[40.813,14.716],[40.793,14.712],[40.791,14.695],[40.794,14.682],[40.799,14.668],[40.811,14.666],[40.822,14.671]]},
+{town:"Castel San Giorgio",status:"Perimetro da Piano 2023, Tav. 3.1 e Tav. 3.2",coords:[[40.794,14.682],[40.791,14.695],[40.793,14.712],[40.773,14.718],[40.765,14.705],[40.770,14.685],[40.785,14.675]]}
+];
+const hydroNetwork=[
+{id:"IDRO_VALESANA",town:"Siano",name:"Torrente / Canale Valesana",type:"Alveo torrentizio e canale di drenaggio",desc:"Collettore principale orientale (Via Valesana - Via Pontone).",coords:[[40.812,14.706],[40.80396,14.70406],[40.80169,14.70390],[40.79932,14.70261],[40.79387,14.70345],[40.788,14.703]]},
+{id:"IDRO_CHIVANO",town:"Siano",name:"Vallone Chivano",type:"Impluvio montano e opera di difesa",desc:"Asta torrentizia dal versante di Monte Le Porche verso l'abitato.",coords:[[40.819,14.694],[40.812,14.693],[40.80754,14.69255],[40.802,14.694]]},
+{id:"IDRO_CSG_SOLOFRANA",town:"Castel San Giorgio",name:"Torrente Solofrana e Canali Fondovalle",type:"Asta fluviale principale e reticolo minore",desc:"Attraversamento idrografico principale e canali di drenaggio a servizio delle frazioni (Torello, Campomanfoli, Aiello).",coords:[[40.794,14.685],[40.788,14.695],[40.780,14.705],[40.772,14.715]]}
+];
+const riskAreas=[
+{id:"R4_PORCHE",town:"Siano",type:"AREA_R4",name:"Area a Rischio Molto Elevato (R4) - Monte Le Porche",desc:"Zona sommitale e versanti perimetrati a pericolosità molto elevata per frane e colate rapide.",coords:[[40.824,14.670],[40.828,14.685],[40.825,14.705],[40.815,14.710],[40.810,14.690],[40.812,14.670]],color:"#c45136",fillColor:"rgba(224,75,75,.35)"},
+{id:"R3_PEDEMONTANA",town:"Siano",type:"AREA_R3",name:"Area a Rischio Elevato (R3) - Fascia Pedemontana Siano",desc:"Fascia pedemontana di raccordo e sbocco dei fossi/valloni.",coords:[[40.810,14.670],[40.810,14.690],[40.815,14.710],[40.805,14.715],[40.795,14.705],[40.796,14.685],[40.802,14.670]],color:"#d18b28",fillColor:"rgba(241,169,74,.3)"},
+{id:"R4_CSG_TAV32",town:"Castel San Giorgio",type:"AREA_R4",name:"Pericolosità Frana (Tav. 3.2 - UoM Sarno) - Castel San Giorgio",desc:"Area perimetrata a pericolosità frana da Piani Stralcio UoM Sarno (agg. 31/12/2020). Frazioni Campomanfoli, Torello, Aiello, Santa Croce.",coords:[[40.795,14.682],[40.793,14.698],[40.785,14.712],[40.778,14.708],[40.779,14.685]],color:"#c45136",fillColor:"rgba(224,75,75,.35)"},
+{id:"R3_CSG_TAV31",town:"Castel San Giorgio",type:"AREA_R3",name:"Pericolosità Idraulica Elevata (Tav. 3.1) - Castel San Giorgio",desc:"Area soggetta a pericolosità idraulica elevata ai sensi del D.Lgs. 49/2010 e PAI.",coords:[[40.792,14.688],[40.787,14.700],[40.778,14.710],[40.773,14.702],[40.782,14.686]],color:"#d18b28",fillColor:"rgba(241,169,74,.3)"}
+];
+const criticalPoints=[
+{id:"PC01",town:"Siano",category:"IDRO",rawType:"IDRO",localita:"Via Valesana",desc:"Sbocco alveo torrentizio",coords:[40.80396,14.70406],ref:"Piano Siano 2021"},
+{id:"PC02",town:"Siano",category:"IDRO",rawType:"IDRO",localita:"Via Pontone",desc:"Alveo torrentizio",coords:[40.80169,14.70390],ref:"Piano Siano 2021"},
+{id:"PC03",town:"Siano",category:"IDRO",rawType:"IDRO",localita:"Via Kennedy",desc:"Imbocco in canale tombato",coords:[40.79932,14.70261],ref:"Piano Siano 2021"},
+{id:"PC04",town:"Siano",category:"GEO",rawType:"GEO",localita:"SP 7a",desc:"Sottopassaggio stradale",coords:[40.81061,14.67537],ref:"Piano Siano 2021"},
+{id:"PC05",town:"Siano",category:"GEO",rawType:"GEO",localita:"SP 7a",desc:"Sottopassaggio stradale",coords:[40.81265,14.69333],ref:"Piano Siano 2021"},
+{id:"PC06",town:"Siano",category:"GEO",rawType:"GEO",localita:"SP 7a",desc:"Sottopassaggio stradale",coords:[40.81198,14.69484],ref:"Piano Siano 2021"},
+{id:"PC07",town:"Siano",category:"GEO",rawType:"GEO",localita:"SP 7a",desc:"Sottopassaggio stradale",coords:[40.81098,14.69508],ref:"Piano Siano 2021"},
+{id:"PC08",town:"Siano",category:"GEO",rawType:"GEO",localita:"SP 7a",desc:"Sottopassaggio stradale",coords:[40.81173,14.68143],ref:"Piano Siano 2021"},
+{id:"PC09",town:"Siano",category:"GEO",rawType:"GEO",localita:"SP 7a",desc:"Sottopassaggio stradale",coords:[40.81067,14.67219],ref:"Piano Siano 2021"},
+{id:"PC10",town:"Siano",category:"GEO",rawType:"GEO",localita:"SP 75",desc:"Sottopassaggio stradale",coords:[40.80926,14.67062],ref:"Piano Siano 2021"},
+{id:"PC11",town:"Siano",category:"IDRO",rawType:"IDRO",localita:"Via Carol Wojtyla",desc:"Punto critico idraulico",coords:[40.80294,14.69721],ref:"Piano Siano 2021"},
+{id:"PC12",town:"Siano",category:"IDRO",rawType:"IDRO",localita:"SP Siano-Bracigliano",desc:"Punto critico idraulico",coords:[40.80712,14.69889],ref:"Piano Siano 2021"},
+{id:"PC13",town:"Siano",category:"IDRO",rawType:"IDRO",localita:"SP Siano-Bracigliano",desc:"Punto critico idraulico",coords:[40.80697,14.69830],ref:"Piano Siano 2021"},
+{id:"PC14",town:"Siano",category:"GEO",rawType:"GEO",localita:"Fosso Petrarola",desc:"Briglia",coords:[40.80937,14.68225],ref:"Piano Siano 2021"},
+{id:"PC15",town:"Siano",category:"GEO",rawType:"GEO",localita:"Bosco Borbone",desc:"Fosso e Canale",coords:[40.80178,14.68001],ref:"Piano Siano 2021"},
+{id:"PC16",town:"Siano",category:"GEO",rawType:"GEO",localita:"Bosco Borbone",desc:"Fosso e Canale",coords:[40.79991,14.68295],ref:"Piano Siano 2021"},
+{id:"PM01",town:"Siano",category:"PM",rawType:"IDRO",localita:"Via Kennedy",desc:"Vasca Valesana",coords:[40.79387,14.70345],ref:"Piano Siano 2021"},
+{id:"PM02",town:"Siano",category:"PM",rawType:"IDRO",localita:"Via Campo",desc:"Vasca drenaggio urbano",coords:[40.80234,14.69661],ref:"Piano Siano 2021"},
+{id:"PM03",town:"Siano",category:"PM",rawType:"GEO",localita:"Via San Vito",desc:"Vasche deposito fanghi",coords:[40.80700,14.69639],ref:"Piano Siano 2021"},
+{id:"PM04",town:"Siano",category:"PM",rawType:"GEO",localita:"Vallone Chivano",desc:"Opera difesa passiva",coords:[40.80754,14.69255],ref:"Piano Siano 2021"},
+{id:"PM05",town:"Siano",category:"PM",rawType:"GEO",localita:"Fosso Montagnelle",desc:"Opera difesa passiva",coords:[40.80782,14.68881],ref:"Piano Siano 2021"},
+{id:"PM06",town:"Siano",category:"PM",rawType:"GEO",localita:"Fosso Petrarola",desc:"Opera difesa passiva",coords:[40.80794,14.68595],ref:"Piano Siano 2021"},
+{id:"CSG_COC",town:"Castel San Giorgio",category:"PM",rawType:"COC",localita:"Via Europa n. 56",desc:"Sede Centro Operativo Comunale (COC) - Sindaco Avv. Paola Lanzara / Magg. G. Contaldi",coords:[40.783,14.700],ref:"Piano PC Castel San Giorgio 2023"},
+{id:"CSG_PC1",town:"Castel San Giorgio",category:"IDRO",rawType:"IDRO",localita:"Frazione Torello",desc:"Punto critico idraulico e tombamenti in alveo (Tav. 3.1)",coords:[40.788,14.695],ref:"Piano PC CSG 2023 - Tav. 3.1"},
+{id:"CSG_PC2",town:"Castel San Giorgio",category:"IDRO",rawType:"IDRO",localita:"Frazione Campomanfoli",desc:"Intersezione rete idraulica minore e versante",coords:[40.785,14.705],ref:"Piano PC Castel San Giorgio 2023"},
+{id:"CSG_PC3",town:"Castel San Giorgio",category:"GEO",rawType:"GEO",localita:"Frazione Aiello",desc:"Zona pedemontana di attenzione per frane e colate (Tav. 3.2)",coords:[40.786,14.710],ref:"Piano PC CSG 2023 - Tav. 3.2"},
+{id:"CSG_PC4",town:"Castel San Giorgio",category:"GEO",rawType:"GEO",localita:"Frazione Santa Croce",desc:"Versante collinare e viabilità esposta (Tav. 3.2)",coords:[40.789,14.688],ref:"Piano PC CSG 2023 - Tav. 3.2"},
+{id:"CSG_AA1",town:"Castel San Giorgio",category:"PM",rawType:"ACC",localita:"Centro Sportivo Polivalente",desc:"Area di ricovero e accoglienza popolazione",coords:[40.782,14.702],ref:"Piano PC Castel San Giorgio 2023"},
+{id:"CSG_ELU",town:"Castel San Giorgio",category:"PM",rawType:"ELU",localita:"Stadio Comunale D. Sessa",desc:"Elisuperficie e punto ammassamento soccorritori",coords:[40.780,14.708],ref:"Piano PC Castel San Giorgio 2023"}
+];
+function interventionFor(pt){
+if(pt.category==="IDRO")return "Verifica e manutenzione di alvei, canali, attraversamenti e opere idrauliche; controllo del deflusso e individuazione di eventuali ostruzioni.";
+if(pt.category==="GEO")return "Monitoraggio e approfondimento tecnico delle condizioni del versante o dell'elemento segnalato; valutazione di eventuali misure di protezione o stabilizzazione.";
+if(pt.id==="CSG_COC")return "Valorizzazione del ruolo del COC nella pianificazione, nel coordinamento e nella diffusione delle informazioni di protezione civile.";
+if(pt.id==="CSG_AA1"||pt.id==="CSG_ELU")return "Verifica periodica dell'accessibilità, della funzionalità e della disponibilità dell'area o della struttura per le finalità previste dal piano comunale.";
+return "Controllo periodico della funzionalità della vasca o dell'opera censita e valutazione delle necessità di manutenzione da parte degli enti competenti.";
+}
+const map=L.map('map',{scrollWheelZoom:true}).setView([40.792,14.695],13);
+const stradale=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri',maxZoom:19});
+const satellitare=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics',maxZoom:19});
+stradale.addTo(map);L.control.layers({"Mappa stradale":stradale,"Vista satellitare":satellitare},null,{collapsed:false}).addTo(map);
+const boundaryLayers=municipalBoundaries.map(b=>{const polygon=L.polygon(b.coords,{color:'#1e293b',weight:2.5,dashArray:'6, 4',fillColor:'#94a3b8',fillOpacity:.04}).bindPopup(`<div class="popup-title">Comune di ${b.town}</div><span class="popup-badge badge-boundary">Confine amministrativo</span><div>${b.status}</div>`);return{data:b,polygon};});
+const areaLayers=riskAreas.map(area=>{const polygon=L.polygon(area.coords,{color:area.color,weight:2,fillColor:area.fillColor,fillOpacity:1}).bindPopup(`<div class="popup-title">${area.name}</div><span class="popup-badge badge-area">Zonizzazione</span><div>${area.desc}</div><div><strong>Comune:</strong> ${area.town}</div>`);return{data:area,polygon};});
+const hydroLayers=hydroNetwork.map(stream=>{const polyline=L.polyline(stream.coords,{color:'#0284c7',weight:3.2,opacity:.9}).bindPopup(`<div class="popup-title">${stream.name}</div><span class="popup-badge badge-idro">Reticolo idrografico</span><div><strong>Tipologia:</strong> ${stream.type}</div><div>${stream.desc}</div><div><strong>Comune:</strong> ${stream.town}</div>`);return{data:stream,polyline};});
+const townMarkers=new Map();towns.forEach(town=>{const marker=L.circleMarker(town.coords,{radius:9,color:'#fff',weight:2.5,fillColor:'#245b83',fillOpacity:.95}).bindPopup(`<div class="popup-title">${town.name}</div><div>Centro comunale di riferimento.<br><em>${town.status}</em></div>`);townMarkers.set(town.name,marker);});
+const styleByCategory={GEO:{fillColor:'#c45136',badgeClass:'badge-geo',label:'Punto critico · GEO'},IDRO:{fillColor:'#2b8cbe',badgeClass:'badge-idro',label:'Punto critico · IDRO'},PM:{fillColor:'#2ca25f',badgeClass:'badge-pm',label:'Monitoraggio / emergenza'}};
+const pointLayers=criticalPoints.map(pt=>{const cfg=styleByCategory[pt.category];const badgeText=pt.category==='PM'?`${cfg.label} (${pt.rawType})`:cfg.label;const marker=L.circleMarker(pt.coords,{radius:6.5,color:'#fff',weight:1.8,fillColor:cfg.fillColor,fillOpacity:.95}).bindPopup(`<div class="popup-title">${pt.id} — ${pt.localita} (${pt.town})</div><span class="popup-badge ${cfg.badgeClass}">${badgeText}</span><div><strong>Elemento:</strong> ${pt.desc}</div><div class="intervention"><strong>Intervento proposto:</strong><br>${interventionFor(pt)}</div><div style="margin-top:6px"><strong>Coordinate WGS84:</strong> ${pt.coords[0].toFixed(5)}, ${pt.coords[1].toFixed(5)}<br><strong>Fonte:</strong> ${pt.ref}</div>`);return{data:pt,marker};});
+function updateMap(){
+const selectedTowns=[...document.querySelectorAll('#town-filters input:checked')].map(el=>el.value);
+const selectedLayers=[...document.querySelectorAll('#layer-filters input:checked')].map(el=>el.value);
+const visibleCoords=[];
+boundaryLayers.forEach(({data,polygon})=>{if(selectedTowns.includes(data.town)&&selectedLayers.includes('BOUNDARY')){polygon.addTo(map);polygon.bringToBack();}else map.removeLayer(polygon);});
+let visibleAreasCount=0;areaLayers.forEach(({data,polygon})=>{if(selectedTowns.includes(data.town)&&selectedLayers.includes(data.type)){polygon.addTo(map);visibleAreasCount++;}else map.removeLayer(polygon);});
+hydroLayers.forEach(({data,polyline})=>{if(selectedTowns.includes(data.town)&&selectedLayers.includes('HYDRO')){polyline.addTo(map);polyline.bringToFront();}else map.removeLayer(polyline);});
+townMarkers.forEach((marker,name)=>{if(selectedTowns.includes(name)&&selectedLayers.includes('TOWN')){marker.addTo(map);visibleCoords.push(marker.getLatLng());}else map.removeLayer(marker);});
+let visiblePointsCount=0;pointLayers.forEach(({data,marker})=>{if(selectedTowns.includes(data.town)&&selectedLayers.includes(data.category)){marker.addTo(map);marker.bringToFront();visibleCoords.push(marker.getLatLng());visiblePointsCount++;}else map.removeLayer(marker);});
+document.getElementById('visible-count').textContent=`${selectedTowns.length} ${selectedTowns.length===1?'comune':'comuni'} · ${visibleAreasCount} aree · ${visiblePointsCount} punti`;
+if(visibleCoords.length)map.fitBounds(L.latLngBounds(visibleCoords).pad(.25),{maxZoom:14});
+}
+document.querySelectorAll('#town-filters input,#layer-filters input').forEach(input=>input.addEventListener('change',updateMap));
+updateMap();
+</script>
+</body>
+</html>
